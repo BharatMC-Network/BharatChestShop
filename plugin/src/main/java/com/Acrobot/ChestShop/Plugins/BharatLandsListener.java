@@ -50,7 +50,7 @@ public class BharatLandsListener implements Listener {
                     }
                     Object allowed = m.invoke(landManager, player, loc, buildFlag);
                     if (allowed instanceof Boolean && !((Boolean) allowed)) {
-                        event.setOutcome(CreationOutcome.NO_PERMISSION_FOR_THIS_AREA);
+                        event.setOutcome(CreationOutcome.NO_PERMISSION);
                     }
                     return;
                 }
