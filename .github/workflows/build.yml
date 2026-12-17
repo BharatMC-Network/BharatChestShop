@@ -24,8 +24,8 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
-      - name: Build all modules with Maven
-        run: mvn -B clean package
+      - name: Build and test all modules with Maven
+        run: mvn -B clean verify
 
       - name: Upload assembled JAR artifact
         uses: actions/upload-artifact@v4
