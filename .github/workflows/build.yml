@@ -10,6 +10,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -31,3 +33,12 @@ jobs:
           name: BharatChestShop-jar
           path: assemble/target/*.jar
           if-no-files-found: warn
+
+      - name: Publish GitHub Release on main
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: BharatChestShop Build #${{ github.run_number }}
+          files: assemble/target/*.jar
+          generate_release_notes: true
