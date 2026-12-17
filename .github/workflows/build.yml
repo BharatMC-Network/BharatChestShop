@@ -1,0 +1,33 @@
+name: Build BharatChestShop (Baseline)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Build all modules with Maven
+        run: mvn -B clean package
+
+      - name: Upload assembled JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BharatChestShop-jar
+          path: assemble/target/*.jar
+          if-no-files-found: warn
