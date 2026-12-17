@@ -40,5 +40,5 @@ jobs:
         with:
           tag_name: build-${{ github.run_number }}
           name: BharatChestShop Build #${{ github.run_number }}
-          files: assemble/target/ChestShop.jar
+          files: "**/ChestShop*.jar"
           generate_release_notes: true
