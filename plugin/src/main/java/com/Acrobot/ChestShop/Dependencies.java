@@ -43,6 +43,9 @@ public class Dependencies implements Listener {
             Plugin plugin = pluginManager.getPlugin(dependency);
 
             if (plugin != null) {
+                if (dependency.equalsIgnoreCase("BharatLands") && plugin.isEnabled()) {
+                    ChestShop.registerListener(new BharatLandsListener(plugin));
+                }
                 initializePlugin(dependency, plugin);
             }
         }
