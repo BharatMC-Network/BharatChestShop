@@ -39,9 +39,15 @@ public class BharatLandsListener implements Listener {
             for (Method m : landManager.getClass().getMethods()) {
                 if (m.getName().equals("isAllowed") && m.getParameterCount() == 3) {
                     Class<?> flagType = m.getParameterTypes()[2];
-                    Object buildFlag = flagType.isEnum()
-                            ? Enum.valueOf((Class<Enum>) flagType, "BUILD")
-                            : "BUILD";
+                    Object buildFlag = "BUILD";
+                    if (flagType.isEnum()) {
+                        for (Object constant : flagType.getEnumConstants()) {
+                            if ("BUILD".equals(constant.toString())) {
+                                buildFlag = constant;
+                                break;
+                            }
+                        }
+                    }
                     Object allowed = m.invoke(landManager, player, loc, buildFlag);
                     if (allowed instanceof Boolean && !((Boolean) allowed)) {
                         event.setOutcome(CreationOutcome.NO_PERMISSION_FOR_THIS_AREA);
