@@ -7,6 +7,7 @@ import com.Acrobot.ChestShop.Events.Protection.ProtectionCheckEvent;
 import com.Acrobot.ChestShop.Plugins.BharatLandsListener;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.Sign;
 import org.bukkit.entity.Player;
@@ -31,15 +32,21 @@ public class BharatLandsListenerTest {
 
     public static class FakeLandManager {
         private final boolean allowed;
+        private final java.util.function.Predicate<Location> locationAllowed;
         final AtomicReference<FakeLandFlag> capturedFlag = new AtomicReference<>();
 
         FakeLandManager(boolean allowed) {
+            this(allowed, null);
+        }
+
+        FakeLandManager(boolean allowed, java.util.function.Predicate<Location> locationAllowed) {
             this.allowed = allowed;
+            this.locationAllowed = locationAllowed;
         }
 
         public boolean isAllowed(Player player, Location loc, FakeLandFlag flag) {
             capturedFlag.set(flag);
-            return allowed;
+            return locationAllowed != null ? locationAllowed.test(loc) : allowed;
         }
     }
 
@@ -83,13 +90,7 @@ public class BharatLandsListenerTest {
     void deniesBuildPermissionWhenChestInsideProtectedClaimEvenIfSignOutside() {
         Location signLoc = new Location(null, 15, 64, 15);
         Location chestLoc = new Location(null, 16, 64, 15);
-        FakeLandManager manager = new FakeLandManager(true) {
-            @Override
-            public boolean isAllowed(Player player, Location loc, FakeLandFlag flag) {
-                capturedFlag.set(flag);
-                return !chestLoc.equals(loc);
-            }
-        };
+        FakeLandManager manager = new FakeLandManager(true, loc -> !chestLoc.equals(loc));
         Player player = fakePlayer(false);
         BuildPermissionEvent event = new BuildPermissionEvent(player, chestLoc, signLoc);
 
@@ -116,12 +117,18 @@ public class BharatLandsListenerTest {
     }
 
     private static Block fakeBlock(Material material, Location loc) {
+        World world = (World) Proxy.newProxyInstance(
+                BharatLandsListenerTest.class.getClassLoader(),
+                new Class<?>[]{World.class},
+                (proxy, method, args) -> "isChunkLoaded".equals(method.getName()) ? true : defaultValue(method.getReturnType())
+        );
         return (Block) Proxy.newProxyInstance(
                 BharatLandsListenerTest.class.getClassLoader(),
                 new Class<?>[]{Block.class},
                 (proxy, method, args) -> {
                     if ("getType".equals(method.getName())) return material;
                     if ("getLocation".equals(method.getName())) return loc;
+                    if ("getWorld".equals(method.getName())) return world;
                     return defaultValue(method.getReturnType());
                 }
         );
