@@ -50,18 +50,25 @@ public class BharatLandsListener implements Listener {
                         continue;
                     }
                     Class<?> flagType = params[2];
-                    Object resolvedFlag = "BUILD";
+                    Object resolvedFlag = null;
                     if (flagType.isEnum()) {
                         for (Object constant : flagType.getEnumConstants()) {
-                            if ("BUILD".equals(constant.toString())) {
+                            String name = constant.toString();
+                            if ("BLOCK_PLACE".equals(name) || "BUILD".equals(name)) {
                                 resolvedFlag = constant;
-                                break;
+                                if ("BLOCK_PLACE".equals(name)) {
+                                    break;
+                                }
                             }
                         }
+                    } else if (flagType == String.class) {
+                        resolvedFlag = "BLOCK_PLACE";
                     }
-                    this.isAllowedMethod = m;
-                    this.buildFlag = resolvedFlag;
-                    break;
+                    if (resolvedFlag != null) {
+                        this.isAllowedMethod = m;
+                        this.buildFlag = resolvedFlag;
+                        break;
+                    }
                 }
             }
             this.reflectionResolved = true;
